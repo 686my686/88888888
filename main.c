@@ -27,6 +27,18 @@ int main(void)
 
 		if (ir_data_updated)
 		{
+			u8 error_value = (IR_tracking_error < 0) ?
+				(u8)(-IR_tracking_error) : (u8)IR_tracking_error;
+
+			OLED_ShowString(0, 0, "E:", 8, 1);
+			if (IR_tracking_error < 0)
+				OLED_ShowString(12, 0, "L", 8, 1);
+			else if (IR_tracking_error > 0)
+				OLED_ShowString(12, 0, "R", 8, 1);
+			else
+				OLED_ShowString(12, 0, "C", 8, 1);
+			OLED_ShowNum(20, 0, error_value, 1, 8, 1);
+
 			OLED_ShowString(0, 25, "IR:", 8, 1);
 			for (int i = 0; i < IR_Num; i++)
 			{

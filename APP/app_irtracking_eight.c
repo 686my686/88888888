@@ -5,7 +5,7 @@
 #define IRTrack_Trun_KD (250)
 
 int pid_output_IRR = 0;
-u8 trun_flag = 0;
+volatile int8_t IR_tracking_error = 0;
 
 
 #define IRR_SPEED 			  350  //巡线前进速度	Line patrol speed
@@ -68,86 +68,41 @@ void deal_IRdata(u8 *x1,u8 *x2,u8 *x3,u8 *x4,u8 *x5,u8 *x6,u8 *x7,u8 *x8)
 
 void LineWalking(void)
 {
-	static int8_t err = 0;
-	static u8 x1,x2,x3,x4,x5,x6,x7,x8;
-	
-	deal_IRdata(&x1,&x2,&x3,&x4,&x5,&x6,&x7,&x8);
-		
-	//优先判断	Priority judgment
-	if(x1 == 0 &&  x3 == 0 && x4 == 0 && x5 == 0 && x8 == 0 )
+	static const int8_t sensor_weight[IR_Num] = {-7, -5, -3, -1, 1, 3, 5, 7};
+	static int8_t last_nonzero_error = 0;
+	int16_t weighted_sum = 0;
+	u8 active_count = 0;
+	int8_t err;
+
+	//传感器值0表示检测到黑线，使用八路位置权重计算黑线重心。
+	for (u8 i = 0; i < IR_Num; i++)
 	{
-		err = 0;
-	}
-	else if(x1 == 1 && x2 == 1 &&x3 == 1 &&  x4 == 1  && x5 == 1 && x6  == 1 && x7 == 1 && x8 == 1 ) //过锐角	Over sharp angle
-	{
-		if(trun_flag == 0) //出线了	Qualified
+		if (IR_Data_number[i] == 0)
 		{
-			err = 0; 
-			trun_flag = 1;
+			weighted_sum += sensor_weight[i];
+			active_count++;
 		}
-		//其它情况保持上个状态	Stay in the previous state in other situations
-	}
-	
-
-	//添加直角	Add a right angle
-	else if((x1 == 0 || x2 == 0 ) && x8 == 1) 
-	{
-		err = -30; 
-		//delay_ms(100);
-	}
-	//添加直角	Add a right angle
-	else if((x7 == 0 ||  x8 == 0) && x1 == 1) 
-	{
-		err = 30 ;
-		//delay_ms(100);
-	}
-	
-
-
-	else if(x1 == 1 && x2 == 1  && x3 == 1&& x4 == 0 && x5 == 1 && x6 == 1  && x7 == 1 && x8 == 1) // 1110 1111
-	{
-		err = -1;
-	}
-	else if(x1 == 1 && x2 == 1  && x3 == 0&& x4 == 0 && x5 == 1 && x6 == 1  && x7 == 1 && x8 == 1) // 1100 1111
-	{
-		err = -2;
-	}
-	else if(x1 == 1 && x2 == 1  && x3 == 0&& x4 == 1 && x5 == 1 && x6 == 1  && x7 == 1 && x8 == 1) // 1101 1111
-	{
-		err = -2;
-	}
-	
-	else if(x1 == 1 && x2 == 0  && x3 == 0&& x4 == 1 && x5 == 1 && x6 == 1  && x7 == 1 && x8 == 1) // 1001 1111
-	{
-		err = -3;
 	}
 
-	else if(x1 == 1 && x2 == 1  && x3 == 1&& x4 == 1 && x5 == 0 && x6 == 1  && x7 == 1 && x8 == 1) // 1111 0111
+	if (active_count > 0)
 	{
-		err = 1;
-	} 
-	else if(x1 == 1 && x2 == 1  && x3 == 1&& x4 == 1 && x5 == 0 && x6 == 0  && x7 == 1 && x8 == 1) // 1111 0011
-	{
-		err = 2;
+		err = (int8_t)(weighted_sum / active_count);
+		if (err != 0)
+			last_nonzero_error = err;
 	}
-	else if(x1 == 1 && x2 == 1  && x3 == 1&& x4 == 1 && x5 == 1 && x6 == 0  && x7 == 1 && x8 == 1) // 1111 1011
+	else
 	{
-		err = 2;
+		//完全丢线时沿最后一次偏离方向急转，避免错误地继续直行。
+		if (last_nonzero_error < 0)
+			err = -7;
+		else if (last_nonzero_error > 0)
+			err = 7;
+		else
+			err = 0;
 	}
-	else if(x1 == 1 && x2 == 1  && x3 == 1&& x4 == 1 && x5 == 1 && x6 == 0  && x7 == 0 && x8 == 1) // 1111 1001
-	{
-		err = 3;
-	}
-	
- 
-	else if(x1 == 1 &&x2 == 1 &&x3 == 1 && x4 == 0 && x5 == 0 && x6 == 1 && x7 == 1&& x8 == 1) //直走	Go straight
-	{
-		err = 0;
-	}
-	
-	
-	
-	//剩下的就保持上一个状态	The rest will remain in the previous state
+
+	IR_tracking_error = err;
+
 #if IR_TURN_DIAGNOSTIC_MODE
 	if (err > 0)
 			pid_output_IRR = IR_TURN_DIAGNOSTIC_OUTPUT;

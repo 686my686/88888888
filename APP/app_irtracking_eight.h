@@ -11,6 +11,7 @@
 #define u8 uint8_t
 #define u16 uint16_t
 
+extern volatile int8_t IR_tracking_error;
 
 void LineWalking(void);
 int LineCheck(void);
