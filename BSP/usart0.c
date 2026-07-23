@@ -9,6 +9,9 @@ volatile uint8_t  recv0_flag = 0;
 
 void USART_Init(void)
 {
+	// 与原始可巡线版本保持一致：在开启 UART 中断前重新初始化
+	// SysConfig，确保 UART 引脚复用、波特率和 RX 中断处于确定状态。
+	SYSCFG_DL_init();
 	//清除串口中断标志
 	//Clear the serial port interrupt flag
 	NVIC_ClearPendingIRQ(UART_0_INST_INT_IRQN);
