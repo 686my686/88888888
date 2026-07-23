@@ -27,7 +27,6 @@ int main(void)
 	{
 		bool oled_update_due = false;
 
-		IRDataAnalysis();
 		bool line_control_due = false;
 
 		__disable_irq();
@@ -67,6 +66,9 @@ int main(void)
 			OLED_ShowNum(54, 0, IR_valid_frame_count % 1000, 3, 8, 1);
 			OLED_ShowString(76, 0, "N:", 8, 1);
 			OLED_ShowNum(88, 0, IR_last_field_count, 1, 8, 1);
+
+			OLED_ShowString(0, 9, "RAW:", 8, 1);
+			OLED_ShowNum(24, 9, IR_raw_frame_count % 1000, 3, 8, 1);
 
 			OLED_ShowString(0, 25, "IR:", 8, 1);
 			for (int i = 0; i < IR_Num; i++)

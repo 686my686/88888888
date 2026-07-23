@@ -8,6 +8,7 @@ volatile int IR_recv_length = 0;            // 接收数据长度 (Length of rec
 volatile u8 IR_recv_complete_flag = 0;    // 接收完成标志位 (Receive completion flag)
 volatile u8 IR_last_field_count = 0;
 volatile u32 IR_valid_frame_count = 0;
+volatile u32 IR_raw_frame_count = 0;
 
 /**
  * @brief 红外接收串口配置函数
@@ -30,11 +31,10 @@ void IR_usart_config(void)
  */
 bool IRDataAnalysis(void)
 {
-    char frame[60];
+    char frame[USART_RECEIVE_LENGTH];
     char *frame_start;
     char *frame_end;
     char *token;
-    u8 parsed_data[IR_Num];
     u8 parsed_count = 0;
     int frame_length;
 
@@ -60,7 +60,6 @@ bool IRDataAnalysis(void)
         return false;
     }
     frame[frame_length] = '\0';
-    memcpy(parsed_data, IR_Data_number, sizeof(parsed_data));
 
     frame_start = strchr(frame, '$');
     if ((frame_start == NULL) || (frame_start[1] != 'D'))
@@ -94,21 +93,20 @@ bool IRDataAnalysis(void)
 
                 if ((*value == '0') || (*value == '1'))
                 {
-                    parsed_data[parsed_count++] = (u8)(*value - '0');
+                    IR_Data_number[parsed_count++] = (u8)(*value - '0');
                 }
             }
         }
         token = strtok(NULL, ",");
     }
 
-    // 与原厂程序一致：按字段出现顺序更新；残缺帧保留未收到通道的旧值。
+    // 与原厂程序一致：按字段出现顺序直接更新数组。
     IR_last_field_count = parsed_count;
     if (parsed_count == 0)
     {
         return false;
     }
 
-    memcpy(IR_Data_number, parsed_data, sizeof(IR_Data_number));
     IR_valid_frame_count++;
     return true;
 }
@@ -127,18 +125,6 @@ void UART_0_INST_IRQHandler(void)
     {
         case DL_UART_IIDX_RX: // 接收中断 (Receive interrupt)
             RecvDATA = DL_UART_Main_receiveData(UART_0_INST);  // 读取接收的数据 (Read received data)
-
-            // 主循环尚未取走完整帧时，丢弃后续字节，防止两帧粘连。
-            if (IR_recv_complete_flag != 0)
-            {
-                break;
-            }
-
-            // '$' 表示新帧开始，可以丢弃前面的噪声或残帧。
-            if (RecvDATA == '$')
-            {
-                IR_recv_length = 0;
-            }
 
             // 检查缓冲区是否已满
             // Check if buffer is full
@@ -162,6 +148,7 @@ void UART_0_INST_IRQHandler(void)
             if (RecvDATA == '#')
             {
                 IR_recv_complete_flag = 1;
+                IR_raw_frame_count++;
             }
             break;
 

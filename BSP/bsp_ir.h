@@ -11,6 +11,7 @@ extern volatile u8 IR_recv_complete_flag;
 extern u8 IR_Data_number[];
 extern volatile u8 IR_last_field_count;
 extern volatile u32 IR_valid_frame_count;
+extern volatile u32 IR_raw_frame_count;
 void IR_usart_config(void);
 bool IRDataAnalysis(void);
 #endif

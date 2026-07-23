@@ -18,6 +18,7 @@ void TIMER_20ms_INST_IRQHandler(void)
     //20ms归零中断触发
 	if( DL_TimerA_getPendingInterrupt(TIMER_20ms_INST) == DL_TIMER_IIDX_ZERO )
 	{
+				IRDataAnalysis();
 		//编码器更新
 				encoder_update();
         Motion_Handle(); //小车测速
