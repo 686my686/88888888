@@ -9,37 +9,39 @@ volatile uint8_t  recv0_flag = 0;
 
 void USART_Init(void)
 {
-	// SYSCFG³õÊ¼»¯
-	// SYSCFG initialization
-	SYSCFG_DL_init();
-	//Çå³ı´®¿ÚÖĞ¶Ï±êÖ¾
+	//æ¸…é™¤ä¸²å£ä¸­æ–­æ ‡å¿—
 	//Clear the serial port interrupt flag
 	NVIC_ClearPendingIRQ(UART_0_INST_INT_IRQN);
-	//Ê¹ÄÜ´®¿ÚÖĞ¶Ï
+	//ä½¿èƒ½ä¸²å£ä¸­æ–­
 	//Enable serial port interrupt
 	NVIC_EnableIRQ(UART_0_INST_INT_IRQN);
 }
 
-//´®¿Ú·¢ËÍµ¥¸ö×Ö·û
+//ä¸²å£å‘é€å•ä¸ªå­—ç¬¦
 //Send a single character through the serial port
 void uart0_send_char(char ch)
 {
-	//µ±´®¿Ú0Ã¦µÄÊ±ºòµÈ´ı£¬²»Ã¦µÄÊ±ºòÔÙ·¢ËÍ´«½øÀ´µÄ×Ö·û
+	//å½“ä¸²å£0å¿™çš„æ—¶å€™ç­‰å¾…ï¼Œä¸å¿™çš„æ—¶å€™å†å‘é€ä¼ è¿›æ¥çš„å­—ç¬¦
 	//Wait when serial port 0 is busy, and send the incoming characters when it is not busy
 	while( DL_UART_isBusy(UART_0_INST) == true );
-	//·¢ËÍµ¥¸ö×Ö·û
+	//å‘é€å•ä¸ªå­—ç¬¦
 	//Send a single character
 	DL_UART_Main_transmitData(UART_0_INST, ch);
 
 }
-//´®¿Ú·¢ËÍ×Ö·û´®	Send string via serial port
-void uart0_send_string(char* str)
+//ä¸²å£å‘é€å­—ç¬¦ä¸²	Send string via serial port
+void uart0_send_string(const char *str)
 {
-	//µ±Ç°×Ö·û´®µØÖ·²»ÔÚ½áÎ² ²¢ÇÒ ×Ö·û´®Ê×µØÖ·²»Îª¿Õ
-	//The current string address is not at the end and the string's first address is not empty
-	while(*str!=0&&str!=0)
+	if (str == NULL)
 	{
-		//·¢ËÍ×Ö·û´®Ê×µØÖ·ÖĞµÄ×Ö·û£¬²¢ÇÒÔÚ·¢ËÍÍê³ÉÖ®ºóÊ×µØÖ·×ÔÔö
+		return;
+	}
+
+	//å½“å‰å­—ç¬¦ä¸²åœ°å€ä¸åœ¨ç»“å°¾ å¹¶ä¸” å­—ç¬¦ä¸²é¦–åœ°å€ä¸ä¸ºç©º
+	//The current string address is not at the end and the string's first address is not empty
+	while (*str != '\0')
+	{
+		//å‘é€å­—ç¬¦ä¸²é¦–åœ°å€ä¸­çš„å­—ç¬¦ï¼Œå¹¶ä¸”åœ¨å‘é€å®Œæˆä¹‹åé¦–åœ°å€è‡ªå¢
 		//Send the characters in the first address of the string, and the first address will increment automatically after the sending is completed.
 		uart0_send_char(*str++);
 	}

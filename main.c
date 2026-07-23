@@ -3,33 +3,40 @@
 
 int main(void)
 {
-	// ÏµÍ³ÅäÖÃ³õÊ¼»¯  System configuration initialization
+	// ç³»ç»Ÿé…ç½®åˆå§‹åŒ–  System configuration initialization
 	SYSCFG_DL_init();       
-	 // OLEDÏÔÊ¾ÆÁ³õÊ¼»¯  OLED display initialization
+	 // OLEDæ˜¾ç¤ºå±åˆå§‹åŒ–  OLED display initialization
 	OLED_Init();            
-	 // ´®¿ÚÍ¨ĞÅ³õÊ¼»¯  USART communication initialization	
+	 // ä¸²å£é€šä¿¡åˆå§‹åŒ–  USART communication initialization
 	USART_Init();           
 	 
 	Init_Motor_PWM();
-   //³õÊ¼»¯µç»ú±àÂëÆ÷
+   //åˆå§‹åŒ–ç”µæœºç¼–ç å™¨
   encoder_init(); 
-//  µç»ú¿ØËÙpid³õÊ¼»¯
+//  ç”µæœºæ§é€Ÿpidåˆå§‹åŒ–
   PID_Param_Init();
 
 	uart0_send_string("$0,0,1#");
 	
 	while (1)                
 	{
+		bool ir_data_updated = IRDataAnalysis();
 
-		if( IR_recv_complete_flag)
-			{    
-				OLED_ShowString(0,25,"IR:",8,1);
-				for (int i = 0; i < 8; i++) 
-						OLED_ShowNum(20 + i * 10, 25,IR_Data_number[i], 1, 8, 1);        
+		if (ir_data_updated)
+		{
+			OLED_ShowString(0, 25, "IR:", 8, 1);
+			for (int i = 0; i < IR_Num; i++)
+			{
+				OLED_ShowNum(20 + i * 10, 25, IR_Data_number[i], 1, 8, 1);
 			}
-				
-				LineWalking();
-				OLED_Refresh();
+			LineWalking();
+			OLED_Refresh();
+		}
+
+		if (!IRDataIsValid())
+		{
+			Motion_Stop(STOP_BRAKE);
+		}
 	}	
 
 }

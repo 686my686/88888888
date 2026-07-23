@@ -19,7 +19,7 @@
 
 void USART_Init(void);
 void uart0_send_char(char ch);
-void uart0_send_string(char* str);
+void uart0_send_string(const char *str);
 
 
 #endif

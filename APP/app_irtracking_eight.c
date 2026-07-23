@@ -8,7 +8,7 @@ int pid_output_IRR = 0;
 u8 trun_flag = 0;
 
 
-#define IRR_SPEED 			  350  //Ñ²ÏßËÙ¶È	Line patrol speed
+#define IRR_SPEED 			  350  //å·¡çº¿é€Ÿåº¦	Line patrol speed
 
 float APP_IR_PID_Calc(int8_t actual_value)
 {
@@ -16,13 +16,13 @@ float APP_IR_PID_Calc(int8_t actual_value)
 	float IRTrackTurn = 0;
 	int8_t error;
 	static int8_t error_last=0;
-	static float IRTrack_Integral;//»ı·Ö	integral
+	static float IRTrack_Integral;//ç§¯åˆ†	integral
 	
 	error=actual_value;
 	
 	IRTrack_Integral +=error;
 	
-	//Î»ÖÃÊ½pid	Position pid
+	//ä½ç½®å¼pid	Position pid
 	IRTrackTurn=error*IRTrack_Trun_KP
 							+IRTrack_Trun_KI*IRTrack_Integral
 							+(error - error_last)*IRTrack_Trun_KD;
@@ -33,6 +33,8 @@ float APP_IR_PID_Calc(int8_t actual_value)
 			IRTrackTurn = (MAX_SPEED - MOTOR_DEAD_ZONE);
 	if (IRTrackTurn < (MOTOR_DEAD_ZONE - MAX_SPEED))
 			IRTrackTurn = (MOTOR_DEAD_ZONE - MAX_SPEED);
+
+	error_last = error;
 	return IRTrackTurn;
 }
 
@@ -61,38 +63,38 @@ void LineWalking(void)
 	
 	deal_IRdata(&x1,&x2,&x3,&x4,&x5,&x6,&x7,&x8);
 		
-	if(x3 == 0 &&  x4 == 0  && x5 == 0 && 6 == 0 ) //Á©±ß¶¼ÁÁ£¬Ö±ÅÜ	Both sides are bright, run straight
+	if(x3 == 0 &&  x4 == 0  && x5 == 0 && x6 == 0 ) //ä¿©è¾¹éƒ½äº®ï¼Œç›´è·‘	Both sides are bright, run straight
 	{
 		err = 0;
 		if(trun_flag == 1)
 		{
-			trun_flag = 0;//×ßµ½È¦ÁË	Got into the circle
+			trun_flag = 0;//èµ°åˆ°åœˆäº†	Got into the circle
 		}
 	}
 	
-	//ÓÅÏÈÅĞ¶Ï	Priority judgment
+	//ä¼˜å…ˆåˆ¤æ–­	Priority judgment
  else if(x1 == 0 &&  x3 == 0 && x4 == 0 && x5 == 0 && x8 == 0 )
 	{
 		err = 0;
 	}
-	else if(x1 == 1 && x2 == 1 &&x3 == 1 &&  x4 == 1  && x5 == 1 && x6  == 1 && x7 == 1 && x8 == 1 ) //¹ıÈñ½Ç	Over sharp angle
+	else if(x1 == 1 && x2 == 1 &&x3 == 1 &&  x4 == 1  && x5 == 1 && x6  == 1 && x7 == 1 && x8 == 1 ) //è¿‡é”è§’	Over sharp angle
 	{
-		if(trun_flag == 0) //³öÏßÁË	Qualified
+		if(trun_flag == 0) //å‡ºçº¿äº†	Qualified
 		{
 			err = 0; 
 			trun_flag = 1;
 		}
-		//ÆäËüÇé¿ö±£³ÖÉÏ¸ö×´Ì¬	Stay in the previous state in other situations
+		//å…¶å®ƒæƒ…å†µä¿æŒä¸Šä¸ªçŠ¶æ€	Stay in the previous state in other situations
 	}
 	
 
-	//Ìí¼ÓÖ±½Ç	Add a right angle
+	//æ·»åŠ ç›´è§’	Add a right angle
 	else if((x1 == 0 || x2 == 0 ) && x8 == 1) 
 	{
 		err = -30; 
 		//delay_ms(100);
 	}
-	//Ìí¼ÓÖ±½Ç	Add a right angle
+	//æ·»åŠ ç›´è§’	Add a right angle
 	else if((x7 == 0 ||  x8 == 0) && x1 == 1) 
 	{
 		err = 30 ;
@@ -137,21 +139,21 @@ void LineWalking(void)
 	}
 	
  
-	else if(x1 == 1 &&x2 == 1 &&x3 == 1 && x4 == 0 && x5 == 0 && x6 == 1 && x7 == 1&& x8 == 1) //Ö±×ß	Go straight
+	else if(x1 == 1 &&x2 == 1 &&x3 == 1 && x4 == 0 && x5 == 0 && x6 == 1 && x7 == 1&& x8 == 1) //ç›´èµ°	Go straight
 	{
 		err = 0;
 	}
 	
 	
 	
-	//Ê£ÏÂµÄ¾Í±£³ÖÉÏÒ»¸ö×´Ì¬	The rest will remain in the previous state
+	//å‰©ä¸‹çš„å°±ä¿æŒä¸Šä¸€ä¸ªçŠ¶æ€	The rest will remain in the previous state
 	pid_output_IRR = (int)(APP_IR_PID_Calc(err));
 
 	Motion_Car_Control(IRR_SPEED, 0, pid_output_IRR);
 
 }
 
-//¼ì²âÏÖÔÚÎ»ÓÚºÚÏß»¹ÊÇÔÚ°×ÏßÉÏ	Detection is now on the black line or on the white line
+//æ£€æµ‹ç°åœ¨ä½äºé»‘çº¿è¿˜æ˜¯åœ¨ç™½çº¿ä¸Š	Detection is now on the black line or on the white line
 int LineCheck(void)
 {
 	int if_have = 0;
