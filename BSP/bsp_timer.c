@@ -11,6 +11,7 @@ void Timer_20ms_Init(void)
 }
 
 u8 gled_cnt = 0;
+volatile u8 line_control_20ms_flag = 0;
 //20ms定时器中断
 void TIMER_20ms_INST_IRQHandler(void)
 {
@@ -20,6 +21,7 @@ void TIMER_20ms_INST_IRQHandler(void)
 		//编码器更新
 				encoder_update();
         Motion_Handle(); //小车测速
+        line_control_20ms_flag = 1;
         gled_cnt++;
         if(gled_cnt>=10)
         {

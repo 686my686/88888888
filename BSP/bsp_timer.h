@@ -3,6 +3,8 @@
 
 #include "AllHeader.h"
 
+extern volatile u8 line_control_20ms_flag;
+
 void Timer_20ms_Init(void);
 
 #endif

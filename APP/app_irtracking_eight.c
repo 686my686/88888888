@@ -1,42 +1,49 @@
 #include "app_irtracking_eight.h"
 
-#define IRTrack_Trun_KP (360)
+#define IRTrack_Trun_KP (500)
 #define IRTrack_Trun_KI (0)
-#define IRTrack_Trun_KD (400)
+#define IRTrack_Trun_KD (250)
 
 int pid_output_IRR = 0;
 u8 trun_flag = 0;
 
 
 #define IRR_SPEED 			  350  //巡线前进速度	Line patrol speed
-#define IR_TURN_GAIN		  (1.5f) //保持前进速度，同时放大左右轮差速
+#define IR_TURN_FILTER	  (0.45f) //小偏差低通滤波系数
 
 float APP_IR_PID_Calc(int8_t actual_value)
 {
 
-	float IRTrackTurn = 0;
+	float raw_turn = 0;
 	int8_t error;
 	static int8_t error_last=0;
 	static float IRTrack_Integral;//积分	integral
+	static float filtered_turn=0;
 	
 	error=actual_value;
 	
 	IRTrack_Integral +=error;
 	
 	//位置式pid	Position pid
-	IRTrackTurn=error*IRTrack_Trun_KP
+	raw_turn=error*IRTrack_Trun_KP
 							+IRTrack_Trun_KI*IRTrack_Integral
 							+(error - error_last)*IRTrack_Trun_KD;
 	
 
 
-	if (IRTrackTurn > (MAX_SPEED - MOTOR_DEAD_ZONE))
-			IRTrackTurn = (MAX_SPEED - MOTOR_DEAD_ZONE);
-	if (IRTrackTurn < (MOTOR_DEAD_ZONE - MAX_SPEED))
-			IRTrackTurn = (MOTOR_DEAD_ZONE - MAX_SPEED);
+	if (raw_turn > (MAX_SPEED - MOTOR_DEAD_ZONE))
+			raw_turn = (MAX_SPEED - MOTOR_DEAD_ZONE);
+	if (raw_turn < (MOTOR_DEAD_ZONE - MAX_SPEED))
+			raw_turn = (MOTOR_DEAD_ZONE - MAX_SPEED);
+
+	//小偏差逐步改变转向量，严重偏离时立即使用完整转向量救车。
+	if ((error >= 3) || (error <= -3))
+			filtered_turn = raw_turn;
+	else
+			filtered_turn += IR_TURN_FILTER * (raw_turn - filtered_turn);
 
 	error_last = error;
-	return IRTrackTurn;
+	return filtered_turn;
 }
 
  
@@ -64,17 +71,8 @@ void LineWalking(void)
 	
 	deal_IRdata(&x1,&x2,&x3,&x4,&x5,&x6,&x7,&x8);
 		
-	if(x3 == 0 &&  x4 == 0  && x5 == 0 && x6 == 0 ) //俩边都亮，直跑	Both sides are bright, run straight
-	{
-		err = 0;
-		if(trun_flag == 1)
-		{
-			trun_flag = 0;//走到圈了	Got into the circle
-		}
-	}
-	
 	//优先判断	Priority judgment
- else if(x1 == 0 &&  x3 == 0 && x4 == 0 && x5 == 0 && x8 == 0 )
+	if(x1 == 0 &&  x3 == 0 && x4 == 0 && x5 == 0 && x8 == 0 )
 	{
 		err = 0;
 	}
@@ -150,7 +148,7 @@ void LineWalking(void)
 	//剩下的就保持上一个状态	The rest will remain in the previous state
 	pid_output_IRR = (int)(APP_IR_PID_Calc(err));
 
-	Motion_Car_Control(IRR_SPEED, 0, (int16_t)(pid_output_IRR * IR_TURN_GAIN));
+	Motion_Car_Control(IRR_SPEED, 0, pid_output_IRR);
 
 }
 
