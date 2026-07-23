@@ -1,8 +1,8 @@
 #include "app_irtracking_eight.h"
 
-#define IRTrack_Trun_KP (350)
+#define IRTrack_Trun_KP (400)
 #define IRTrack_Trun_KI (0)
-#define IRTrack_Trun_KD (100)
+#define IRTrack_Trun_KD (120)
 
 int pid_output_IRR = 0;
 volatile int8_t IR_tracking_error = 0;
