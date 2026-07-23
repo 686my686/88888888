@@ -6,7 +6,6 @@ u8 IR_Data_number[IR_Num];// 存储解析出的数字值 (Store parsed numeric v
 char IR_recv_buff[USART_RECEIVE_LENGTH];    // 串口接收缓冲区 (USART receive buffer)
 volatile int IR_recv_length = 0;            // 接收数据长度 (Length of received data)
 volatile u8 IR_recv_complete_flag = 0;    // 接收完成标志位 (Receive completion flag)
-static volatile u8 IR_data_age_ticks = IR_DATA_TIMEOUT_TICKS;
 
 /**
  * @brief 红外接收串口配置函数
@@ -96,21 +95,7 @@ bool IRDataAnalysis(void)
     }
 
     memcpy(IR_Data_number, parsed_data, sizeof(IR_Data_number));
-    IR_data_age_ticks = 0;
     return true;
-}
-
-void IRDataTimeoutTick(void)
-{
-    if (IR_data_age_ticks < IR_DATA_TIMEOUT_TICKS)
-    {
-        IR_data_age_ticks++;
-    }
-}
-
-bool IRDataIsValid(void)
-{
-    return (IR_data_age_ticks < IR_DATA_TIMEOUT_TICKS);
 }
 
 /**

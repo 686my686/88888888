@@ -18,7 +18,6 @@ void TIMER_20ms_INST_IRQHandler(void)
 	if( DL_TimerA_getPendingInterrupt(TIMER_20ms_INST) == DL_TIMER_IIDX_ZERO )
 	{
 		//编码器更新
-				IRDataTimeoutTick();
 				encoder_update();
         Motion_Handle(); //小车测速
         gled_cnt++;

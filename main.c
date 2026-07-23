@@ -29,14 +29,10 @@ int main(void)
 			{
 				OLED_ShowNum(20 + i * 10, 25, IR_Data_number[i], 1, 8, 1);
 			}
-			LineWalking();
 			OLED_Refresh();
 		}
 
-		if (!IRDataIsValid())
-		{
-			Motion_Stop(STOP_BRAKE);
-		}
+		LineWalking();
 	}	
 
 }
