@@ -10,6 +10,7 @@ volatile int8_t IR_tracking_error = 0;
 
 #define IRR_SPEED 			  350  //巡线前进速度	Line patrol speed
 #define IR_TURN_FILTER	  (0.30f) //小偏差低通滤波系数
+#define IR_TURN_MAX_OUTPUT (1000.0f) //巡线最大转向量，与电机速度/PWM上限解耦
 #define IR_TURN_DIAGNOSTIC_MODE   (0)     //1: 非零误差直接使用极限转向，0: 使用PID
 #define IR_TURN_DIAGNOSTIC_OUTPUT (2200)  //外轮高速、内轮接近停止
 
@@ -33,10 +34,10 @@ float APP_IR_PID_Calc(int8_t actual_value)
 	
 
 
-	if (raw_turn > (MAX_SPEED - MOTOR_DEAD_ZONE))
-			raw_turn = (MAX_SPEED - MOTOR_DEAD_ZONE);
-	if (raw_turn < (MOTOR_DEAD_ZONE - MAX_SPEED))
-			raw_turn = (MOTOR_DEAD_ZONE - MAX_SPEED);
+	if (raw_turn > IR_TURN_MAX_OUTPUT)
+			raw_turn = IR_TURN_MAX_OUTPUT;
+	if (raw_turn < -IR_TURN_MAX_OUTPUT)
+			raw_turn = -IR_TURN_MAX_OUTPUT;
 
 	//小偏差逐步改变转向量，严重偏离时立即使用完整转向量救车。
 	if ((error >= 3) || (error <= -3))
