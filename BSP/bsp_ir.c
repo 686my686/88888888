@@ -33,7 +33,7 @@ bool IRDataAnalysis(void)
     char *frame_end;
     char *token;
     u8 parsed_data[IR_Num] = {0};
-    u8 parsed_mask = 0;
+    u8 parsed_count = 0;
     int frame_length;
 
     if (IR_recv_complete_flag == 0)
@@ -70,26 +70,34 @@ bool IRDataAnalysis(void)
     {
         return false;
     }
-    frame_end[1] = '\0';
+    *frame_end = '\0';
 
     token = strtok(frame_start, ",");
-    while (token != NULL)
+    while ((token != NULL) && (parsed_count < IR_Num))
     {
         char *sensor = strchr(token, 'x');
-        if ((sensor != NULL) &&
-            (sensor[1] >= '1') && (sensor[1] <= '8') &&
-            (sensor[2] == ':') &&
-            ((sensor[3] == '0') || (sensor[3] == '1')))
+        if (sensor != NULL)
         {
-            u8 index = (u8)(sensor[1] - '1');
-            parsed_data[index] = (u8)(sensor[3] - '0');
-            parsed_mask |= (u8)(1U << index);
+            char *colon = strchr(sensor, ':');
+            if (colon != NULL)
+            {
+                char *value = colon + 1;
+                while ((*value == ' ') || (*value == '\t'))
+                {
+                    value++;
+                }
+
+                if ((*value == '0') || (*value == '1'))
+                {
+                    parsed_data[parsed_count++] = (u8)(*value - '0');
+                }
+            }
         }
         token = strtok(NULL, ",");
     }
 
-    // 必须同时收到 x1~x8，避免用不完整数据控制电机。
-    if (parsed_mask != 0xFFU)
+    // 兼容原厂按顺序发送的 x 字段，但必须完整收到8个有效值。
+    if (parsed_count != IR_Num)
     {
         return false;
     }

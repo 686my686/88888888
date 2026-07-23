@@ -17,6 +17,8 @@ int main(void)
   PID_Param_Init();
 
 	uart0_send_string("$0,0,1#");
+	// 上电先给出直行目标；之后只在新红外帧到达时更新巡线控制。
+	LineWalking();
 	
 	while (1)                
 	{
@@ -24,6 +26,7 @@ int main(void)
 
 		if (ir_data_updated)
 		{
+			LineWalking();
 			OLED_ShowString(0, 25, "IR:", 8, 1);
 			for (int i = 0; i < IR_Num; i++)
 			{
@@ -31,8 +34,6 @@ int main(void)
 			}
 			OLED_Refresh();
 		}
-
-		LineWalking();
 	}	
 
 }
