@@ -7,6 +7,8 @@ int main(void)
 	SYSCFG_DL_init();       
 	 // OLED显示屏初始化  OLED display initialization
 	OLED_Init();            
+	OLED_ShowString(0, 0, "BOOT", 8, 1);
+	OLED_Refresh();
 	 // 串口通信初始化  USART communication initialization
 	USART_Init();           
 	 
@@ -19,13 +21,35 @@ int main(void)
 	uart0_send_string("$0,0,1#");
 	// 上电先给出直行目标；之后固定每20ms使用最新红外数据更新巡线。
 	LineWalking();
+	u8 oled_update_divider = 0;
 	
 	while (1)                
 	{
-		bool ir_data_updated = IRDataAnalysis();
+		bool oled_update_due = false;
+
+		IRDataAnalysis();
 		bool line_control_due = false;
 
-		if (ir_data_updated)
+		__disable_irq();
+		if (line_control_20ms_flag != 0)
+		{
+			line_control_20ms_flag = 0;
+			line_control_due = true;
+		}
+		__enable_irq();
+
+		if (line_control_due)
+		{
+			LineWalking();
+			oled_update_divider++;
+			if (oled_update_divider >= 5)
+			{
+				oled_update_divider = 0;
+				oled_update_due = true;
+			}
+		}
+
+		if (oled_update_due)
 		{
 			u8 error_value = (IR_tracking_error < 0) ?
 				(u8)(-IR_tracking_error) : (u8)IR_tracking_error;
@@ -50,19 +74,6 @@ int main(void)
 				OLED_ShowNum(20 + i * 10, 25, IR_Data_number[i], 1, 8, 1);
 			}
 			OLED_Refresh();
-		}
-
-		__disable_irq();
-		if (line_control_20ms_flag != 0)
-		{
-			line_control_20ms_flag = 0;
-			line_control_due = true;
-		}
-		__enable_irq();
-
-		if (line_control_due)
-		{
-			LineWalking();
 		}
 	}	
 
