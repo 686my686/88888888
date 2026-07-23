@@ -1,0 +1,10 @@
+# Keil build outputs
+OBJ/
+keil/Listings/
+keil/codex_build.log
+
+# Keil per-user UI state
+*.uvguix.*
+
+# Editor metadata
+.vscode/

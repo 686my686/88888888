@@ -1,17 +1,17 @@
-#ifndef _BSP_OPENMV4_H_
-#define _BSP_OPENMV4_H_
+#ifndef _BSP_IR_H_
+#define _BSP_IR_H_
 
 #include "AllHeader.h"
 
-/* 串口缓冲区的数据长度 */
+/* 涓插彛缂撳啿鍖虹殑鏁版嵁闀垮害 */
 #define USART_RECEIVE_LENGTH  200
-#define IR_Num 8 //探头数量
+#define IR_Num 8 //鎺㈠ご鏁伴噺
 
 extern volatile u8 IR_recv_complete_flag;
 extern u8 IR_Data_number[];
-extern volatile u8 oledbuf[];  
-void uart1_send_char(char ch);
-void uart1_send_string(char* str);
+extern volatile u8 IR_last_field_count;
+extern volatile u32 IR_valid_frame_count;
+extern volatile u32 IR_raw_frame_count;
 void IR_usart_config(void);
-void IRDataAnalysis(void);
+bool IRDataAnalysis(void);
 #endif

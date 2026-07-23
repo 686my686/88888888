@@ -15,7 +15,7 @@
 #define u32 uint32_t
 #endif
 
-//-----------------OLED∂Àø⁄∂®“Â---------------- 
+//-----------------OLEDÁ´ØÂè£ÂÆö‰πâ----------------
 
 #define OLED_SCL_Clr() DL_GPIO_clearPins(OLED_PORT,OLED_SCL_PIN)//SCL
 #define OLED_SCL_Set() DL_GPIO_setPins(OLED_PORT,OLED_SCL_PIN)
@@ -24,8 +24,8 @@
 #define OLED_SDA_Set() DL_GPIO_setPins(OLED_PORT,OLED_SDA_PIN)
 
 
-#define OLED_CMD  0	//–¥√¸¡Ó
-#define OLED_DATA 1	//–¥ ˝æ›
+#define OLED_CMD  0	//ÂÜôÂëΩ‰ª§
+#define OLED_DATA 1	//ÂÜôÊï∞ÊçÆ
 
 void OLED_ClearPoint(u8 x,u8 y);
 void OLED_ColorTurn(u8 i);
@@ -43,11 +43,11 @@ void OLED_DrawPoint(u8 x,u8 y,u8 t);
 void OLED_DrawLine(u8 x1,u8 y1,u8 x2,u8 y2,u8 mode);
 void OLED_ShowChar(u8 x,u8 y,u8 chr,u8 size1,u8 mode);
 void OLED_ShowChar6x8(u8 x,u8 y,u8 chr,u8 mode);
-void OLED_ShowString(u8 x,u8 y,u8 *chr,u8 size1,u8 mode);
+void OLED_ShowString(u8 x,u8 y,const char *chr,u8 size1,u8 mode);
 void OLED_ShowNum(u8 x,u8 y,u32 num,u8 len,u8 size1,u8 mode);
 
 void OLED_Init(void);
 
-void OLED_Draw_Line(char *data, uint8_t line, bool clear, bool refresh);
+void OLED_Draw_Line(const char *data, uint8_t line, bool clear, bool refresh);
 #endif
 

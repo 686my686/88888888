@@ -114,7 +114,7 @@ float PID_Location_Calc(PID_t *pid, float actual_val)
     /*误差传递*/ /*Error transmission*/
     pid->err_last = pid->err;
 
-    /*返回pid输出值*/
+    /*返回pid输出值*/ 
     return pid->output_val;
 }
 

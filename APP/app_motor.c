@@ -11,7 +11,7 @@ static int speed_R1_setup = 0;
 static int g_offset_yaw = 0;
 static uint16_t g_speed_setup = 0;
 
-// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½20ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+// ±àÂëÆ÷20ºÁÃëÇ°ºóÊý¾Ý
 //Encoder data before and after 20 milliseconds
 int g_Encoder_All_Now[MAX_MOTOR] = {0};
 int g_Encoder_All_Last[MAX_MOTOR] = {0};
@@ -29,7 +29,7 @@ static float Motion_Get_Circle_Pulse(void)
     return ENCODER_CIRCLE_450;
 }
 
-// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Óµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½Ý¡ï¿½
+// ½öÓÃÓÚÌí¼Óµ½µ÷ÊÔÖÐÏÔÊ¾Êý¾Ý¡£
 //Only used to display data when added to debugging.
 void *Motion_Get_Data(uint8_t index)
 {
@@ -42,7 +42,7 @@ void *Motion_Get_Data(uint8_t index)
     return 0;
 }
 
-// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Ù¶ï¿½
+// »ñÈ¡µç»úËÙ¶È
 //Obtain motor speed
 void Motion_Get_Motor_Speed(float *speed)
 {
@@ -52,7 +52,7 @@ void Motion_Get_Motor_Speed(float *speed)
     }
 }
 
-// ï¿½ï¿½ï¿½ï¿½Æ«ï¿½ï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½Ë¢ï¿½ï¿½targetÄ¿ï¿½ï¿½Ç¶È¡ï¿½
+// ÉèÖÃÆ«º½½Ç×´Ì¬£¬Èç¹ûÊ¹ÄÜÔòË¢ÐÂtargetÄ¿±ê½Ç¶È¡£
 //Set the yaw angle status, and if enabled, refresh the target target angle.
 void Motion_Set_Yaw_Adjust(uint8_t adjust)
 {
@@ -66,11 +66,11 @@ void Motion_Set_Yaw_Adjust(uint8_t adjust)
     }
     if (g_yaw_adjust)
     {
-        // PID_Yaw_Reset(ï¿½ï¿½È¡ï¿½ï¿½Ç°IMUÆ«ï¿½ï¿½ï¿½ï¿½-yaw);
+        // PID_Yaw_Reset(»ñÈ¡µ±Ç°IMUÆ«º½½Ç-yaw);
     }
 }
 
-// ï¿½ï¿½ï¿½ï¿½Æ«ï¿½ï¿½ï¿½Çµï¿½ï¿½ï¿½×´Ì¬ï¿½ï¿½
+// ·µ»ØÆ«º½½Çµ÷½Ú×´Ì¬¡£
 //Return to yaw angle adjustment status.
 uint8_t Motion_Get_Yaw_Adjust(void)
 {
@@ -78,7 +78,7 @@ uint8_t Motion_Get_Yaw_Adjust(void)
 }
 
 
-// Car Stop Ð¡ï¿½ï¿½Í£Ö¹
+// Car Stop Ð¡³µÍ£Ö¹
 void Motion_Stop(uint8_t brake)
 {
     Motion_Set_Speed(0, 0);
@@ -88,7 +88,7 @@ void Motion_Stop(uint8_t brake)
     Motor_Stop(brake);
 }
 
-// speed_mX=[-1000, 1000], ï¿½ï¿½Î»Îªï¿½ï¿½mm/s
+// speed_mX=[-1000, 1000], µ¥Î»Îª£ºmm/s
 //speed_mX=[-1000,1000],Unit: mm/s
 void Motion_Set_Speed(int16_t speed_m1, int16_t speed_m2)
 {
@@ -104,7 +104,7 @@ void Motion_Set_Speed(int16_t speed_m1, int16_t speed_m2)
 
 
 
-// ï¿½Ó±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù¶È£ï¿½ï¿½ï¿½Î»mm/s
+// ´Ó±àÂëÆ÷¶ÁÈ¡µ±Ç°¸÷ÂÖ×ÓËÙ¶È£¬µ¥Î»mm/s
 //Read the current speed of each wheel from the encoder, in mm/s
 void Motion_Get_Speed(car_data_t *car)
 {
@@ -116,7 +116,7 @@ void Motion_Get_Speed(car_data_t *car)
 
     Motion_Get_Encoder();
 
-    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù¶È£ï¿½ï¿½ï¿½Î»mm/sï¿½ï¿½
+    // ¼ÆËãÂÖ×ÓËÙ¶È£¬µ¥Î»mm/s¡£
     //Calculate the wheel speed in mm/s.
     for (i = 0; i <MAX_MOTOR ; i++)
     {
@@ -137,21 +137,21 @@ void Motion_Get_Speed(car_data_t *car)
     }
 }
 
-// ï¿½ï¿½ï¿½Øµï¿½Ç°Ð¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Íµï¿½Ò»ï¿½ï¿½
+// ·µ»Øµ±Ç°Ð¡³µÂÖ×ÓÖá¼ä¾àºÍµÄÒ»°ë
 //Returns half of the sum of the current wheel spacing of the small car
 float Motion_Get_APB(void)
 {
     return MSPM0Car_APB;
 }
 
-// ï¿½ï¿½ï¿½Øµï¿½Ç°Ð¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×ªÒ»È¦ï¿½Ä¶ï¿½ï¿½Ùºï¿½ï¿½ï¿½
+// ·µ»Øµ±Ç°Ð¡³µÂÖ×Ó×ªÒ»È¦µÄ¶àÉÙºÁÃ×
 //Returns the number of millimeters the current car wheel has rotated once
 float Motion_Get_Circle_MM(void)
 {
     return MECANUM_CIRCLE_MM;
 }
 
-// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+// »ñÈ¡±àÂëÆ÷Êý¾Ý£¬²¢¼ÆËãÆ«²îÂö³åÊý
 //Obtain encoder data and calculate the number of deviation pulses
 void Motion_Get_Encoder(void)
 {
@@ -159,16 +159,16 @@ void Motion_Get_Encoder(void)
 
     for (uint8_t i = 0; i < MAX_MOTOR; i++)
     {
-        // ï¿½ï¿½Â¼ï¿½ï¿½ï¿½Î²ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+        // ¼ÇÂ¼Á½´Î²âÊÔÊ±¼ä²îµÄÂö³åÊý
     	//Record the number of pulses between two test times
         g_Encoder_All_Offset[i] = g_Encoder_All_Now[i] - g_Encoder_All_Last[i];
-        // ï¿½ï¿½Â¼ï¿½Ï´Î±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+        // ¼ÇÂ¼ÉÏ´Î±àÂëÆ÷Êý¾Ý
         //Record Last Encoder Data
         g_Encoder_All_Last[i] = g_Encoder_All_Now[i];
     }
 }
 
-// ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½ï¿½ï¿½Ë¶ï¿½
+// ¿ØÖÆÐ¡³µÔË¶¯
 //Control the movement of the car
 void Motion_Ctrl(int16_t V_x, int16_t V_y, int16_t V_z)
 {
@@ -181,9 +181,9 @@ void Motion_Ctrl_State(uint8_t state, uint16_t speed, uint8_t adjust)
     wheel_State_YAW(state, input_speed, adjust);
 }
 
-// ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½ï¿½ï¿½Ë¶ï¿½×´Ì¬
-// ï¿½Ù¶È¿ï¿½ï¿½Æ£ï¿½speed=0~1000ï¿½ï¿½
-// Æ«ï¿½ï¿½ï¿½Çµï¿½ï¿½ï¿½ï¿½Ë¶ï¿½ï¿½ï¿½adjust=1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½=0ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+// ¿ØÖÆÐ¡³µÔË¶¯×´Ì¬
+// ËÙ¶È¿ØÖÆ£ºspeed=0~1000¡£
+// Æ«º½½Çµ÷½ÚÔË¶¯£ºadjust=1¿ªÆô£¬=0²»¿ªÆô¡£
 //Control the movement status of the car.
 //Speed control: speed=0-1000.
 //Yaw angle adjustment motion: adjust=1 on,=0 not on.
@@ -226,8 +226,8 @@ void wheel_State_YAW(uint8_t state, uint16_t speed, uint8_t adjust)
     }
 }
 
-// ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½ï¿½ï¿½Ë¶ï¿½×´Ì¬
-// ï¿½Ù¶È¿ï¿½ï¿½Æ£ï¿½speed=0~1000ï¿½ï¿½
+// ¿ØÖÆÐ¡³µÔË¶¯×´Ì¬
+// ËÙ¶È¿ØÖÆ£ºspeed=0~1000¡£
 //Control the movement status of the car.
 //Speed control: speed=0-1000.
 void wheel_State(uint8_t state, uint16_t speed)
@@ -297,13 +297,13 @@ void wheel_Ctrl(int16_t V_x, int16_t V_y, int16_t V_z)
     
     
 //    printf("%d,%d\r\n",speed_L1_setup, speed_R1_setup);
-    //ï¿½ï¿½ï¿½ï¿½pidï¿½Ä¿ï¿½ï¿½Æ£ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½Ö±ï¿½ï¿½pwmï¿½ï¿½ï¿½ï¿½
+    //µ÷¼ÓpidµÄ¿ØÖÆ£¬·´Ó¦Âý¾ÍÖ±½Ópwm¿ØÖÆ
     Motion_Set_Speed(speed_L1_setup, speed_R1_setup); //pid
     
-//    PWM_Control_Car(speed_L1_setup,speed_R1_setup);//Ö±ï¿½ï¿½pwmï¿½ï¿½
+//    PWM_Control_Car(speed_L1_setup,speed_R1_setup);//Ö±½Ópwm¿Ø
 }
 
-// ï¿½Ë¶ï¿½ï¿½ï¿½ï¿½Æ¾ï¿½ï¿½ï¿½ï¿½Ã¿20msï¿½ï¿½ï¿½ï¿½Ò»ï¿½Î£ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½Ù¶ï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½ï¿½ï¿½
+// ÔË¶¯¿ØÖÆ¾ä±ú£¬Ã¿20msµ÷ÓÃÒ»´Î£¬Ö÷Òª´¦ÀíËÙ¶ÈÏà¹ØµÄÊý¾Ý
 //Motion control handle, called every 20ms, mainly processing speed related data
 extern PID_t pid_motor[2];
 void Motion_Handle(void)
@@ -313,13 +313,13 @@ void Motion_Handle(void)
 
     if (g_start_ctrl)
     {
-        //ï¿½ï¿½ï¿½ï¿½Ð§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+        //ÕâÑùÐ§¹û¸üºÃ
         if(motor_data.speed_set[0]==0)
         {
             motor_data.speed_pwm[0] = 0;
             pid_motor[0].pwm_output = 0;
         }
-
+            
         if(motor_data.speed_set[1]==0)
         {
             motor_data.speed_pwm[1] = 0;

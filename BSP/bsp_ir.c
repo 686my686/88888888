@@ -2,177 +2,157 @@
 #include "stdio.h"
 #include "string.h"
 
-// ¶¨Òå´®¿Ú½ÓÊÕ»º³åÇø³¤¶È
-// Define USART receive buffer length
-#define USART_RECEIVE_LENGTH 200
-u8 IR_Data_number[IR_Num];// ´æ´¢½âÎö³öµÄÊı×ÖÖµ (Store parsed numeric values)
-char IR_recv_buff[USART_RECEIVE_LENGTH];    // ´®¿Ú½ÓÊÕ»º³åÇø (USART receive buffer)
-volatile int IR_recv_length = 0;            // ½ÓÊÕÊı¾İ³¤¶È (Length of received data)
-volatile u8 IR_recv_complete_flag = 0;    // ½ÓÊÕÍê³É±êÖ¾Î» (Receive completion flag)
-volatile u8 oledbuf[20] = {0};  // OLEDÏÔÊ¾»º³åÇø (OLED display buffer)
+u8 IR_Data_number[IR_Num];// å­˜å‚¨è§£æå‡ºçš„æ•°å­—å€¼ (Store parsed numeric values)
+char IR_recv_buff[USART_RECEIVE_LENGTH];    // ä¸²å£æ¥æ”¶ç¼“å†²åŒº (USART receive buffer)
+volatile int IR_recv_length = 0;            // æ¥æ”¶æ•°æ®é•¿åº¦ (Length of received data)
+volatile u8 IR_recv_complete_flag = 0;    // æ¥æ”¶å®Œæˆæ ‡å¿—ä½ (Receive completion flag)
+volatile u8 IR_last_field_count = 0;
+volatile u32 IR_valid_frame_count = 0;
+volatile u32 IR_raw_frame_count = 0;
 
 /**
- * @brief ºìÍâ½ÓÊÕ´®¿ÚÅäÖÃº¯Êı
+ * @brief çº¢å¤–æ¥æ”¶ä¸²å£é…ç½®å‡½æ•°
  * @brief IR receive USART configuration function
  */
 void IR_usart_config(void)
 {
-    // Çå³ı´®¿ÚÖĞ¶Ï±êÖ¾
+    // æ¸…é™¤ä¸²å£ä¸­æ–­æ ‡å¿—
     // Clear USART interrupt flag
     NVIC_ClearPendingIRQ(UART_0_INST_INT_IRQN);
-    // Ê¹ÄÜ´®¿ÚÖĞ¶Ï
+    // ä½¿èƒ½ä¸²å£ä¸­æ–­
     // Enable USART interrupt
     NVIC_EnableIRQ(UART_0_INST_INT_IRQN);
 
 }
 
 /**
- * @brief ºìÍâÊı¾İ½âÎöº¯Êı
+ * @brief çº¢å¤–æ•°æ®è§£æå‡½æ•°
  * @brief IR data analysis function
  */
-void IRDataAnalysis(void)
+bool IRDataAnalysis(void)
 {
-    char temp[60] = {0};  // ÁÙÊ±Êı¾İ»º³åÇø (Temporary data buffer)
-    char *buff = NULL;    // Ö¸ÏòÓĞĞ§Êı¾İÆğÊ¼µØÖ·µÄÖ¸Õë (Pointer to start of valid data)
-    int head = 0;         // Í·Ö¸Õë£¬ÓÃÓÚ²éÕÒÊı¾İÍ· (Head pointer for finding data header)
-    int end = 0;          // Î²Ö¸Õë£¬ÓÃÓÚ²éÕÒÊı¾İÎ² (Tail pointer for finding data tail)
+    char frame[USART_RECEIVE_LENGTH];
+    char *frame_start;
+    char *frame_end;
+    char *token;
+    u8 parsed_count = 0;
+    int frame_length;
 
+    if (IR_recv_complete_flag == 0)
+    {
+        return false;
+    }
 
-    // Ã»ÓĞ½ÓÊÕµ½Êı¾İ »òÕß Êı¾İÃ»ÓĞ½ÓÊÕÍê³É Ôò²»½øĞĞ´¦Àí
-    // Do not process if no data is received or data reception is incomplete
-    if (IR_recv_complete_flag == 0) return;
-
-    // ¹ØÖĞ¶Ï£¬·ÀÖ¹ÔÚ½âÎö¹ı³ÌÖĞ½ÓÊÕµ½ĞÂÊı¾İ
-    // Disable interrupts to prevent new data reception during parsing
+    // åªåœ¨å¤åˆ¶å…±äº«ç¼“å†²åŒºæ—¶çŸ­æš‚å…³ä¸­æ–­ï¼Œå­—ç¬¦ä¸²è§£ææ”¾åœ¨ä¸»å¾ªç¯ä¸­å®Œæˆã€‚
     __disable_irq();
-
-    // ÕÒµ½¸ñÊ½µÄÍ·µÄµÚÒ»¸ö '$'
-    // Find the first '$' of the format header
-    while ((IR_recv_buff[head] != '$') && (head < IR_recv_length))
+    frame_length = IR_recv_length;
+    if ((frame_length > 0) && (frame_length < (int)sizeof(frame)))
     {
-        head++;
+        memcpy(frame, IR_recv_buff, frame_length);
     }
-    if (head == IR_recv_length)
-    {
-        // Î´ÕÒµ½Êı¾İÍ·£¬Çå³ı½ÓÊÕ±êÖ¾£¬µÈ´ıÏÂÒ»´Î½ÓÊÕ
-        // No data header found, clear receive flag and wait for next reception
-        IR_recv_complete_flag = 0;
-        IR_recv_length = 0;
-        __enable_irq();
-        return;
-    }
-    buff = &IR_recv_buff[head];  // ÉèÖÃÓĞĞ§Êı¾İÆğÊ¼µØÖ· (Set start address of valid data)
-
-    // ÕÒµ½½áÎ² '#'
-    // Find the ending '#'
-    while ((buff[end] != '#') && (end < IR_recv_length))
-    {
-        end++;
-    }
-    if ((head + end) == IR_recv_length)
-    {
-        // Î´ÕÒµ½Êı¾İÎ²£¬Çå³ı½ÓÊÕ±êÖ¾£¬µÈ´ıÏÂÒ»´Î½ÓÊÕ
-        // No data tail found, clear receive flag and wait for next reception
-        IR_recv_complete_flag = 0;
-        IR_recv_length = 0;
-        __enable_irq();
-        return;
-    }
-
-    // ¸´ÖÆÊı¾İµ½ temp »º³åÇø
-    // Copy data to temp buffer
-    if (end + 1 < sizeof(temp))
-    {
-        strncpy(temp, buff, end + 1);
-        temp[end + 1] = '\0';  // È·±£×Ö·û´®ÖÕÖ¹ (Ensure string termination)
-
-        // ¼ì²éÊı¾İ¸ñÊ½ÊÇ·ñÕıÈ·£¨$D,...£©
-        // Check if data format is correct ($D,...)
-        if (temp[0] == '$' && temp[1] == 'D')
-        {
-            char *token = strtok(temp, ",");  // ·Ö¸î×Ö·û´® (Split string)
-            int index = 0;
-
-            while (token != NULL && index < IR_Num)
-            {
-                // ½âÎö x1:1, x2:1, ..., x8:1 ¸ñÊ½µÄÊı¾İ
-                // Parse data in x1:1, x2:1, ..., x8:1 format
-                if (strstr(token, "x") != NULL)
-                {
-                    char *colon = strchr(token, ':');  // ²éÕÒÃ°ºÅÎ»ÖÃ (Find colon position)
-                    if (colon != NULL)
-                    {
-                        // ÌáÈ¡ ':' ºóµÄÊı×Ö×Ö·û²¢×ª»»ÎªÊıÖµ
-                        // Extract the numeric character after ':' and convert to value
-                        IR_Data_number[index] = (colon[1] - '0');  // ÌáÈ¡ '0' »ò '1' (Extract '0' or '1')
-                        index++;
-                    }
-                }
-                token = strtok(NULL, ",");  // ¼ÌĞø·Ö¸îÏÂÒ»¸ö×Ö¶Î (Continue splitting next field)
-            }
-
-//            // ÏÔÊ¾½âÎö½á¹û
-//            // Display parsing result
-//            sprintf(oledbuf, "%d%d%d%d%d%d%d%d",
-//                IR_Data_number[0], IR_Data_number[1],
-//                IR_Data_number[2], IR_Data_number[3],
-//                IR_Data_number[4], IR_Data_number[5],
-//                IR_Data_number[6], IR_Data_number[7]);
-
-////            OLED_Clear();
-//            OLED_ShowString(0, 40, (uint8_t *)oledbuf, 8, 1);
-//            OLED_Refresh();
-        }
-    }
-
-    // Çå³ı½ÓÊÕÍê³É±êÖ¾Î»£¬ÖØÖÃ»º³åÇø£¬µÈ´ıÏÂÒ»´Î½ÓÊÕ
-    // Clear receive completion flag, reset buffer, wait for next reception
     IR_recv_complete_flag = 0;
     IR_recv_length = 0;
-    memset(IR_recv_buff, 0, USART_RECEIVE_LENGTH);
-    __enable_irq();  // ÖØĞÂÊ¹ÄÜÖĞ¶Ï (Re-enable interrupts)
+    IR_recv_buff[0] = '\0';
+    __enable_irq();
+
+    if ((frame_length <= 0) || (frame_length >= (int)sizeof(frame)))
+    {
+        return false;
+    }
+    frame[frame_length] = '\0';
+
+    frame_start = strchr(frame, '$');
+    if ((frame_start == NULL) || (frame_start[1] != 'D'))
+    {
+        IR_last_field_count = 0;
+        return false;
+    }
+
+    frame_end = strchr(frame_start, '#');
+    if (frame_end == NULL)
+    {
+        IR_last_field_count = 0;
+        return false;
+    }
+    *frame_end = '\0';
+
+    token = strtok(frame_start, ",");
+    while ((token != NULL) && (parsed_count < IR_Num))
+    {
+        char *sensor = strchr(token, 'x');
+        if (sensor != NULL)
+        {
+            char *colon = strchr(sensor, ':');
+            if (colon != NULL)
+            {
+                char *value = colon + 1;
+                while ((*value == ' ') || (*value == '\t'))
+                {
+                    value++;
+                }
+
+                if ((*value == '0') || (*value == '1'))
+                {
+                    IR_Data_number[parsed_count++] = (u8)(*value - '0');
+                }
+            }
+        }
+        token = strtok(NULL, ",");
+    }
+
+    // ä¸åŸå‚ç¨‹åºä¸€è‡´ï¼šæŒ‰å­—æ®µå‡ºç°é¡ºåºç›´æ¥æ›´æ–°æ•°ç»„ã€‚
+    IR_last_field_count = parsed_count;
+    if (parsed_count == 0)
+    {
+        return false;
+    }
+
+    IR_valid_frame_count++;
+    return true;
 }
 
 /**
- * @brief UART0ÖĞ¶Ï´¦Àíº¯Êı
+ * @brief UART0ä¸­æ–­å¤„ç†å‡½æ•°
  * @brief UART0 interrupt handler function
  */
 void UART_0_INST_IRQHandler(void)
 {
-    uint8_t RecvDATA = 0;  // ½ÓÊÕµÄ×Ö½ÚÊı¾İ (Received byte data)
+    uint8_t RecvDATA = 0;  // æ¥æ”¶çš„å­—èŠ‚æ•°æ® (Received byte data)
 
-    // ¼ì²éÖĞ¶ÏÀ´Ô´
+    // æ£€æŸ¥ä¸­æ–­æ¥æº
     // Check interrupt source
     switch (DL_UART_getPendingInterrupt(UART_0_INST))
     {
-        case DL_UART_IIDX_RX: // ½ÓÊÕÖĞ¶Ï (Receive interrupt)
-            RecvDATA = DL_UART_Main_receiveData(UART_0_INST);  // ¶ÁÈ¡½ÓÊÕµÄÊı¾İ (Read received data)
+        case DL_UART_IIDX_RX: // æ¥æ”¶ä¸­æ–­ (Receive interrupt)
+            RecvDATA = DL_UART_Main_receiveData(UART_0_INST);  // è¯»å–æ¥æ”¶çš„æ•°æ® (Read received data)
 
-            // ¼ì²é»º³åÇøÊÇ·ñÒÑÂú
+            // æ£€æŸ¥ç¼“å†²åŒºæ˜¯å¦å·²æ»¡
             // Check if buffer is full
             if (IR_recv_length >= USART_RECEIVE_LENGTH - 1)
             {
-                // »º³åÇøÂú£¬ÖØÖÃ½ÓÊÕ×´Ì¬£¨¶ªÆúÊı¾İ£©
+                // ç¼“å†²åŒºæ»¡ï¼Œé‡ç½®æ¥æ”¶çŠ¶æ€ï¼ˆä¸¢å¼ƒæ•°æ®ï¼‰
                 // Buffer is full, reset receive status (discard data)
                 IR_recv_complete_flag = 0;
                 IR_recv_length = 0;
+                IR_recv_buff[0] = '\0';
                 break;
             }
 
-            // ´æ´¢½ÓÊÕµÄÊı¾İµ½»º³åÇø
+            // å­˜å‚¨æ¥æ”¶çš„æ•°æ®åˆ°ç¼“å†²åŒº
             // Store received data into buffer
             IR_recv_buff[IR_recv_length++] = RecvDATA;
-            IR_recv_buff[IR_recv_length] = '\0';  // È·±£×Ö·û´®ÖÕÖ¹ (Ensure string termination)
+            IR_recv_buff[IR_recv_length] = '\0';  // ç¡®ä¿å­—ç¬¦ä¸²ç»ˆæ­¢ (Ensure string termination)
 
-            // ÊÕµ½ '#' Ê±±ê¼Ç½ÓÊÕÍê³É
+            // æ”¶åˆ° '#' æ—¶æ ‡è®°æ¥æ”¶å®Œæˆ
             // Mark reception complete when '#' is received
             if (RecvDATA == '#')
             {
                 IR_recv_complete_flag = 1;
+                IR_raw_frame_count++;
             }
             break;
 
-        default: // ÆäËûÖĞ¶Ï£¨Èç·¢ËÍÖĞ¶Ï£© (Other interrupts, e.g., transmit interrupt)
+        default: // å…¶ä»–ä¸­æ–­ï¼ˆå¦‚å‘é€ä¸­æ–­ï¼‰ (Other interrupts, e.g., transmit interrupt)
             break;
     }
 }
