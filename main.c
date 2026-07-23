@@ -39,6 +39,11 @@ int main(void)
 				OLED_ShowString(12, 0, "C", 8, 1);
 			OLED_ShowNum(20, 0, error_value, 1, 8, 1);
 
+			OLED_ShowString(36, 0, "RX:", 8, 1);
+			OLED_ShowNum(54, 0, IR_valid_frame_count % 1000, 3, 8, 1);
+			OLED_ShowString(76, 0, "N:", 8, 1);
+			OLED_ShowNum(88, 0, IR_last_field_count, 1, 8, 1);
+
 			OLED_ShowString(0, 25, "IR:", 8, 1);
 			for (int i = 0; i < IR_Num; i++)
 			{

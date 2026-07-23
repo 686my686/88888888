@@ -6,6 +6,8 @@ u8 IR_Data_number[IR_Num];// 存储解析出的数字值 (Store parsed numeric v
 char IR_recv_buff[USART_RECEIVE_LENGTH];    // 串口接收缓冲区 (USART receive buffer)
 volatile int IR_recv_length = 0;            // 接收数据长度 (Length of received data)
 volatile u8 IR_recv_complete_flag = 0;    // 接收完成标志位 (Receive completion flag)
+volatile u8 IR_last_field_count = 0;
+volatile u32 IR_valid_frame_count = 0;
 
 /**
  * @brief 红外接收串口配置函数
@@ -32,7 +34,7 @@ bool IRDataAnalysis(void)
     char *frame_start;
     char *frame_end;
     char *token;
-    u8 parsed_data[IR_Num] = {0};
+    u8 parsed_data[IR_Num];
     u8 parsed_count = 0;
     int frame_length;
 
@@ -58,16 +60,19 @@ bool IRDataAnalysis(void)
         return false;
     }
     frame[frame_length] = '\0';
+    memcpy(parsed_data, IR_Data_number, sizeof(parsed_data));
 
     frame_start = strchr(frame, '$');
     if ((frame_start == NULL) || (frame_start[1] != 'D'))
     {
+        IR_last_field_count = 0;
         return false;
     }
 
     frame_end = strchr(frame_start, '#');
     if (frame_end == NULL)
     {
+        IR_last_field_count = 0;
         return false;
     }
     *frame_end = '\0';
@@ -96,13 +101,15 @@ bool IRDataAnalysis(void)
         token = strtok(NULL, ",");
     }
 
-    // 兼容原厂按顺序发送的 x 字段，但必须完整收到8个有效值。
-    if (parsed_count != IR_Num)
+    // 与原厂程序一致：按字段出现顺序更新；残缺帧保留未收到通道的旧值。
+    IR_last_field_count = parsed_count;
+    if (parsed_count == 0)
     {
         return false;
     }
 
     memcpy(IR_Data_number, parsed_data, sizeof(IR_Data_number));
+    IR_valid_frame_count++;
     return true;
 }
 
