@@ -1,14 +1,15 @@
 #include "app_irtracking_eight.h"
 
-#define IRTrack_Trun_KP (240)
-#define IRTrack_Trun_KI (0) 
-#define IRTrack_Trun_KD (800) 
+#define IRTrack_Trun_KP (360)
+#define IRTrack_Trun_KI (0)
+#define IRTrack_Trun_KD (400)
 
 int pid_output_IRR = 0;
 u8 trun_flag = 0;
 
 
-#define IRR_SPEED 			  350  //巡线速度	Line patrol speed
+#define IRR_SPEED 			  350  //巡线前进速度	Line patrol speed
+#define IR_TURN_GAIN		  (1.5f) //保持前进速度，同时放大左右轮差速
 
 float APP_IR_PID_Calc(int8_t actual_value)
 {
@@ -149,7 +150,7 @@ void LineWalking(void)
 	//剩下的就保持上一个状态	The rest will remain in the previous state
 	pid_output_IRR = (int)(APP_IR_PID_Calc(err));
 
-	Motion_Car_Control(IRR_SPEED, 0, pid_output_IRR);
+	Motion_Car_Control(IRR_SPEED, 0, (int16_t)(pid_output_IRR * IR_TURN_GAIN));
 
 }
 
