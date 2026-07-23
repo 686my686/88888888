@@ -10,6 +10,8 @@ u8 trun_flag = 0;
 
 #define IRR_SPEED 			  350  //巡线前进速度	Line patrol speed
 #define IR_TURN_FILTER	  (0.45f) //小偏差低通滤波系数
+#define IR_TURN_DIAGNOSTIC_MODE   (1)     //1: 非零误差直接使用极限转向，0: 使用PID
+#define IR_TURN_DIAGNOSTIC_OUTPUT (2200)  //外轮高速、内轮接近停止
 
 float APP_IR_PID_Calc(int8_t actual_value)
 {
@@ -146,7 +148,16 @@ void LineWalking(void)
 	
 	
 	//剩下的就保持上一个状态	The rest will remain in the previous state
+#if IR_TURN_DIAGNOSTIC_MODE
+	if (err > 0)
+			pid_output_IRR = IR_TURN_DIAGNOSTIC_OUTPUT;
+	else if (err < 0)
+			pid_output_IRR = -IR_TURN_DIAGNOSTIC_OUTPUT;
+	else
+			pid_output_IRR = 0;
+#else
 	pid_output_IRR = (int)(APP_IR_PID_Calc(err));
+#endif
 
 	Motion_Car_Control(IRR_SPEED, 0, pid_output_IRR);
 
