@@ -1,16 +1,16 @@
 #include "app_irtracking_eight.h"
 
-#define IRTrack_Trun_KP (500)
+#define IRTrack_Trun_KP (350)
 #define IRTrack_Trun_KI (0)
-#define IRTrack_Trun_KD (250)
+#define IRTrack_Trun_KD (100)
 
 int pid_output_IRR = 0;
 volatile int8_t IR_tracking_error = 0;
 
 
 #define IRR_SPEED 			  350  //巡线前进速度	Line patrol speed
-#define IR_TURN_FILTER	  (0.45f) //小偏差低通滤波系数
-#define IR_TURN_DIAGNOSTIC_MODE   (1)     //1: 非零误差直接使用极限转向，0: 使用PID
+#define IR_TURN_FILTER	  (0.30f) //小偏差低通滤波系数
+#define IR_TURN_DIAGNOSTIC_MODE   (0)     //1: 非零误差直接使用极限转向，0: 使用PID
 #define IR_TURN_DIAGNOSTIC_OUTPUT (2200)  //外轮高速、内轮接近停止
 
 float APP_IR_PID_Calc(int8_t actual_value)
