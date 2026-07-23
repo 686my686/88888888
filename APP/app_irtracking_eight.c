@@ -10,7 +10,7 @@ volatile int8_t IR_tracking_error = 0;
 
 #define IRR_SPEED 			  350  //巡线前进速度	Line patrol speed
 #define IR_TURN_FILTER	  (0.30f) //小偏差低通滤波系数
-#define IR_TURN_MAX_OUTPUT (1000.0f) //巡线最大转向量，与电机速度/PWM上限解耦
+#define IR_TURN_MAX_OUTPUT (1800.0f) //严重偏离或直角时允许强差速转向
 #define IR_TURN_DIAGNOSTIC_MODE   (0)     //1: 非零误差直接使用极限转向，0: 使用PID
 #define IR_TURN_DIAGNOSTIC_OUTPUT (2200)  //外轮高速、内轮接近停止
 
